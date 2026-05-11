@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stroop Effect Game</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 50px;
+    margin: 0;
+
+    background: linear-gradient(270deg, #ff6ec4, #7873f5, #42e695, #f9ca24);
+    background-size: 800% 800%;
+    animation: gradientBG 10s ease infinite;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.container {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 30px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    display: inline-block;
+}
+
+/* Hide game initially */
+#gameArea {
+    display: none;
+}
+
+#word {
+    font-size: 60px;
+    margin: 40px 0;
+    font-weight: bold;
+}
+
+.buttons button {
+    padding: 15px 25px;
+    margin: 10px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.buttons button:hover {
+    transform: scale(1.1);
+}
+
+#result {
+    font-size: 24px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+#score, #timer, #question {
+    font-size: 20px;
+    margin-top: 10px;
+}
+
+#startBtn, #restartBtn {
+    margin-top: 20px;
+    padding: 12px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#restartBtn {
+    display: none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎯 Stroop Effect Game</h1>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+    <p>Click start to begin the challenge!</p>
+    <button id="startBtn" onclick="startGame()">▶️ Start Game</button>
+</div>
+
+<!-- GAME AREA -->
+<div id="gameArea">
+    <p>Choose the COLOR, not the word!</p>
+
+    <div id="question">Question: 1 / 15</div>
+    <div id="word">RED</div>
+
+    <div class="buttons">
+        <button onclick="checkAnswer('red')" style="background:red;color:white;">RED</button>
+        <button onclick="checkAnswer('blue')" style="background:blue;color:white;">BLUE</button>
+        <button onclick="checkAnswer('green')" style="background:green;color:white;">GREEN</button>
+        <button onclick="checkAnswer('gold')" style="background:gold;color:black;">YELLOW</button>
+    </div>
+
+    <div id="result"></div>
+    <div id="score">Score: 0</div>
+    <div id="timer">Time: 5</div>
+
+    <button id="restartBtn" onclick="restartGame()">🔄 Restart Game</button>
+</div>
+
+</div>
+
+<script>
+const words = ["RED", "BLUE", "GREEN", "YELLOW"];
+const colors = ["red", "blue", "green", "gold"];
+
+let correctColor = "";
+let score = 0;
+let timeLeft = 5;
+let timer;
+let currentQuestion = 1;
+const totalQuestions = 15;
+
+function startGame() {
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("gameArea").style.display = "block";
+    newRound();
+}
+
+function startTimer() {
+    clearInterval(timer);
+    timeLeft = 5;
+    document.getElementById("timer").textContent = "Time: " + timeLeft;
+
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = "Time: " + timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            document.getElementById("result").textContent = "⏰ Time's up!";
+            document.getElementById("result").style.color = "orange";
+            nextStep();
+        }
+    }, 1000);
+}
+
+function newRound() {
+    if (currentQuestion > totalQuestions) {
+        endGame();
+        return;
+    }
+
+    document.getElementById("question").textContent =
+        "Question: " + currentQuestion + " / " + totalQuestions;
+
+    const randomWord = words[Math.floor(Math.random() * words.length)];
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+    document.getElementById("word").textContent = randomWord;
+    document.getElementById("word").style.color = randomColor;
+
+    correctColor = randomColor;
+    startTimer();
+}
+
+function checkAnswer(choice) {
+    clearInterval(timer);
+
+    const result = document.getElementById("result");
+
+    if (choice === correctColor) {
+        result.textContent = "✅ Correct!";
+        result.style.color = "green";
+        score++;
+    } else {
+        result.textContent = "❌ Wrong!";
+        result.style.color = "red";
+    }
+
+    document.getElementById("score").textContent = "Score: " + score;
+    nextStep();
+}
+
+function nextStep() {
+    currentQuestion++;
+    setTimeout(newRound, 1000);
+}
+
+function endGame() {
+    document.getElementById("word").textContent = "Game Over!";
+    document.getElementById("result").textContent =
+        "🏆 Final Score: " + score + " / " + totalQuestions;
+    document.getElementById("timer").textContent = "";
+
+    document.getElementById("restartBtn").style.display = "inline-block";
+}
+
+function restartGame() {
+    score = 0;
+    currentQuestion = 1;
+    document.getElementById("score").textContent = "Score: 0";
+    document.getElementById("result").textContent = "";
+    document.getElementById("restartBtn").style.display = "none";
+    newRound();
+}
+</script>
+
+</body>
+</html>
